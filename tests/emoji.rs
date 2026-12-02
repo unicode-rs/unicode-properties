@@ -26,3 +26,26 @@ fn emoji_test() {
     assert!('🦀'.is_emoji_component().not());
     assert!('🦀'.is_emoji_char_or_emoji_component());
 }
+
+#[test]
+fn non_emoji_component_test() {
+    use std::ops::Not;
+    use unicode_properties::EmojiStatus;
+    use unicode_properties::UnicodeEmoji;
+
+    for c in ['\u{200D}', '\u{20E3}', '\u{FE0F}', '\u{E0020}', '\u{E007F}'] {
+        assert_eq!(c.emoji_status(), EmojiStatus::NonEmojiButEmojiComponent);
+        assert!(c.is_emoji_char().not());
+        assert!(c.is_emoji_component());
+        assert!(c.is_emoji_char_or_emoji_component());
+    }
+
+    for c in '\u{E0020}'..='\u{E007F}' {
+        assert!(c.is_emoji_component());
+    }
+
+    assert!('\u{FE0E}'.is_emoji_component().not());
+    assert!('#'.is_emoji_component());
+    assert!('\u{1F3FB}'.is_emoji_component());
+    assert!('\u{1F9B0}'.is_emoji_component());
+}

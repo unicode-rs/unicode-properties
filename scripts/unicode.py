@@ -415,7 +415,8 @@ pub mod emoji {""")
     }
     #[inline]
     pub(crate) fn is_emoji_status_for_emoji_component(s: EmojiStatus) -> bool {
-        matches!(s, EmojiStatus::EmojiPresentationAndEmojiComponent |
+        matches!(s, EmojiStatus::NonEmojiButEmojiComponent |
+            EmojiStatus::EmojiPresentationAndEmojiComponent |
             EmojiStatus::EmojiPresentationAndModifierAndEmojiComponent |
             EmojiStatus::EmojiOtherAndEmojiComponent)
     }
