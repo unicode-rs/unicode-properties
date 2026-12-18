@@ -275,6 +275,10 @@ pub mod general_category {""")
 
     #[inline]
     pub(crate) fn general_category_of_char(c: char) -> GeneralCategory {
+        // Most text is Latin-1: answer it from a direct table, the rest by binary search.
+        if (c as u32) < 0x100 {
+            return GENERAL_CATEGORY_LATIN1[c as usize];
+        }
         super::util::bsearch_range_value_table(c, GENERAL_CATEGORY).unwrap_or(GeneralCategory::Unassigned)
     }
 
@@ -367,8 +371,18 @@ pub mod general_category {""")
                 general_category_char_table[input_idx][1], general_category_group_table[existing_group_count - 1][2])
         else:
             general_category_group_table.append(general_category_char_table[input_idx])
-    emit_table(f, "GENERAL_CATEGORY", general_category_group_table, "&[(char, char, GeneralCategory)]", is_pub=False,
+    emit_table(f, "GENERAL_CATEGORY", general_category_group_table, "&[(char, char, GeneralCategory)]", is_pub=True,
             pfun=lambda x: "(%s,%s,%s)" % (escape_char(x[0]), escape_char(x[1]), gc_variants[x[2]]))
+    latin1 = []
+    for cp in range(0x100):
+        cat = "Cn"
+        for (lo, hi, c) in general_category_group_table:
+            if lo <= cp <= hi:
+                cat = c
+                break
+        latin1.append(cat)
+    emit_table(f, "GENERAL_CATEGORY_LATIN1", latin1, "&[GeneralCategory; 256]", is_pub=False,
+            pfun=lambda x: gc_variants[x])
     f.write("}\n\n")
 
 

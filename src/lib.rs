@@ -181,3 +181,21 @@ pub use general_category::GeneralCategoryGroup;
 #[cfg(feature = "general-category")]
 #[doc(inline)]
 pub use general_category::UnicodeGeneralCategory;
+
+#[cfg(all(test, feature = "general-category"))]
+mod latin1_fast_path_tests {
+    use crate::tables::general_category::{
+        general_category_of_char, GeneralCategory, GENERAL_CATEGORY,
+    };
+    use crate::tables::util::bsearch_range_value_table;
+
+    #[test]
+    fn latin1_table_matches_range_table() {
+        for cp in 0u32..0x100 {
+            let c = char::from_u32(cp).unwrap();
+            let expected = bsearch_range_value_table(c, GENERAL_CATEGORY)
+                .unwrap_or(GeneralCategory::Unassigned);
+            assert_eq!(general_category_of_char(c), expected, "U+{:04X}", cp);
+        }
+    }
+}
